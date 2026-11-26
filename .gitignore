@@ -1,0 +1,8 @@
+# 打包产物与临时预览二维码
+*.zip
+preview-qr-*.png
+
+# 系统与编辑器杂项
+.DS_Store
+Thumbs.db
+node_modules/

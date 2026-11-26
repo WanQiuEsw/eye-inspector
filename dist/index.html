@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>这图不对劲 · 摸鱼质检员</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; overflow: hidden; touch-action: manipulation; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #FFF7EE;
+      color: #1E1B2E;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--content-top, var(--safe-area-inset-top, env(safe-area-inset-top, 12px)));
+      padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 12px));
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+    .screen { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    .screen.is-active { display: flex; }
+  </style>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <!-- 首屏 / 9:15 全屏笔记预览直出 -->
+    <section class="screen is-active" id="screen-home" aria-label="游戏首页">
+      <div class="home-top">
+        <span class="tag-pill">眼力 × 诅咒肉鸽</span>
+        <div class="home-best" id="home-best-badge">最高第 0 关</div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-badge">⚠️ 找不同 · 捉伪人 · 强制诅咒</div>
+        <h1 class="hero-title">这图不对劲</h1>
+        <p class="hero-sub">6 大玩法轮番轰炸 · 每过 Boss 必接 1 道诅咒</p>
+
+        <!-- 静态首屏即见示例，JS 就绪后升级为可试玩小棋盘 -->
+        <div class="teaser-wrap" id="teaser-wrap">
+          <canvas id="teaser-canvas" width="204" height="204" aria-label="首屏试玩预览"></canvas>
+          <div class="teaser-fallback" id="teaser-fallback">
+            <span>🐱</span><span>🐱</span><span>🐱</span>
+            <span>🐱</span><span class="teaser-odd">😼</span><span>🐱</span>
+            <span>🐱</span><span>🐱</span><span>🐱</span>
+          </div>
+          <div class="teaser-tip" id="teaser-tip">👆 点出混在里面的伪人</div>
+        </div>
+
+        <!-- 难度选择器 -->
+        <div class="diff-group" id="diff-picker" role="radiogroup" aria-label="难度选择">
+          <button type="button" class="diff-btn" data-diff="easy">
+            <strong>🟢 休闲摸鱼</strong>
+            <span>轻松上手 · 每6关诅咒</span>
+          </button>
+          <button type="button" class="diff-btn is-selected" data-diff="normal">
+            <strong>🟠 标准质检</strong>
+            <span>爽感进阶 · 每5关诅咒</span>
+          </button>
+          <button type="button" class="diff-btn" data-diff="hell">
+            <strong>🔴 炼狱散光</strong>
+            <span>硬核高倍 · 每3关诅咒</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="home-cta">
+        <button type="button" class="btn btn-primary btn-xl" id="btn-start">开始质检</button>
+        <div class="home-sub-actions">
+          <button type="button" class="btn btn-ghost" id="btn-codex">📖 异常图鉴 <span id="codex-count">0/20</span></button>
+          <button type="button" class="btn btn-ghost" id="btn-rank" hidden>🏆 排行榜</button>
+          <button type="button" class="btn btn-ghost" id="btn-sound-home">🔊 音效开</button>
+        </div>
+        <p class="startup-status" id="startup-status" role="status">正在准备质检台，如长时间无响应请退出重进</p>
+      </div>
+    </section>
+
+    <!-- 游戏中主界面 -->
+    <section class="screen" id="screen-play" aria-label="游戏进行中">
+      <header class="hud-bar">
+        <div class="hud-left">
+          <button type="button" class="icon-btn" id="btn-back" aria-label="返回首页">←</button>
+          <div class="level-box">
+            <div class="level-row">
+              <span class="level-num" id="hud-level">第 1 关</span>
+              <span class="boss-badge" id="hud-boss-badge" hidden>BOSS</span>
+            </div>
+            <span class="theme-name" id="hud-theme">喵星伪人</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="score-pill">
+            <span class="score-label">分</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <button type="button" class="icon-btn" id="btn-sound" aria-label="开关音效">🔊</button>
+        </div>
+      </header>
+
+      <div class="timer-panel">
+        <div class="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+        <div class="timer-meta">
+          <span class="mission-text" id="hud-mission">找出 1 只不对劲的猫</span>
+          <span class="target-pill" id="hud-target">0/1</span>
+          <span class="timer-sec" id="hud-time">16.0s</span>
+        </div>
+      </div>
+
+      <!-- 已选肉鸽词条与强制诅咒 -->
+      <div class="buff-strip" id="buff-strip" aria-label="当前词条与诅咒">
+        <span class="buff-empty">第 3 关抽护眼词条 · 第 4 关触发首道必选诅咒</span>
+      </div>
+
+      <!-- 高清 Canvas 棋盘 -->
+      <div class="board-stage" id="board-stage">
+        <div class="board-frame" id="board-frame">
+          <canvas id="game-canvas" aria-label="眼力质检棋盘"></canvas>
+          <div class="freeze-veil" id="freeze-veil">❄️ 时间冻结中</div>
+          <div class="float-layer" id="float-layer"></div>
+        </div>
+        <div class="combo-banner" id="combo-banner" hidden>🔥 连击 x2</div>
+      </div>
+
+      <!-- 底部技能道具栏 -->
+      <footer class="skill-bar">
+        <button type="button" class="skill-btn" id="btn-skill-hint">
+          <span class="skill-icon">🔍</span>
+          <span class="skill-name">缩小范围</span>
+          <span class="skill-count" id="hint-count">1</span>
+        </button>
+        <button type="button" class="skill-btn" id="btn-skill-freeze">
+          <span class="skill-icon">❄️</span>
+          <span class="skill-name">冻结 5 秒</span>
+          <span class="skill-count" id="freeze-count">0</span>
+        </button>
+        <div class="mult-badge" id="hud-mult">×1.0</div>
+      </footer>
+    </section>
+
+    <!-- 结算 / 视力诊断书 -->
+    <section class="screen" id="screen-result" aria-label="视力诊断结算">
+      <div class="result-scroll">
+        <div class="result-card">
+          <div class="result-stamp" id="res-grade-stamp">5.2 鹰眼</div>
+          <h2 class="result-title" id="res-title">质检结束！</h2>
+          <p class="result-roast" id="res-roast">你在第 1 关被一只偷笑的猫骗了</p>
+
+          <div class="result-stats">
+            <div class="stat-box">
+              <span class="stat-k">抵达关卡</span>
+              <strong class="stat-v" id="res-level">1</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-k">最终得分</span>
+              <strong class="stat-v" id="res-score">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-k">身背诅咒</span>
+              <strong class="stat-v" id="res-curses">0道</strong>
+            </div>
+          </div>
+
+          <!-- 3:4 可晒战报图预览（含隐藏答案的卡关原图） -->
+          <div class="poster-box">
+            <canvas id="poster-canvas" width="600" height="800" aria-label="视力诊断书战报"></canvas>
+            <div class="answer-toggle-row">
+              <button type="button" class="btn-mini" id="btn-reveal">👀 揭晓卡关答案</button>
+              <button type="button" class="btn-mini" id="btn-save-poster">💾 保存诊断书</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="btn-comment-pk">💬 晒卡关图去评论区求助</button>
+        <div class="result-row">
+          <button type="button" class="btn btn-secondary" id="btn-post-note">📝 发笔记晒战报</button>
+          <button type="button" class="btn btn-secondary" id="btn-share-img" hidden>📤 分享给搭子</button>
+          <button type="button" class="btn btn-dark" id="btn-retry">🔄 再来一局</button>
+        </div>
+        <div class="result-foot">
+          <button type="button" class="link-btn" id="btn-home-from-res">返回首页</button>
+          <button type="button" class="link-btn link-reward" id="btn-reward" hidden>🧋 请作者喝奶茶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 肉鸽三选一 / 强制诅咒二选一弹窗 -->
+    <div class="modal-mask" id="modal-rogue" hidden role="dialog" aria-modal="true" aria-label="词条与诅咒选择">
+      <div class="modal-sheet" id="modal-rogue-sheet">
+        <div class="modal-head">
+          <span class="tag-pill tag-gold" id="rogue-pill">✨ 阶段质检奖励</span>
+          <h3 class="modal-title" id="rogue-title">选 1 张词条继续冲关</h3>
+          <p class="modal-sub" id="rogue-sub">护眼保命，应对接下来的高压 Boss</p>
+        </div>
+        <div class="rogue-cards" id="rogue-cards"></div>
+      </div>
+    </div>
+
+    <!-- 异常图鉴 / 排行榜弹窗 -->
+    <div class="modal-mask" id="modal-panel" hidden role="dialog" aria-modal="true" aria-label="详情面板">
+      <div class="modal-sheet modal-sheet-tall">
+        <div class="panel-top">
+          <h3 class="modal-title" id="panel-title">异常图鉴</h3>
+          <button type="button" class="icon-btn" id="btn-close-panel" aria-label="关闭">✕</button>
+        </div>
+        <div class="panel-body" id="panel-body"></div>
+      </div>
+    </div>
+
+    <!-- 全局轻提示 -->
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+
+  <script defer src="./xhs.js"></script>
+  <script defer src="./game.js"></script>
+</body>
+</html>
