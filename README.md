@@ -1,6 +1,20 @@
-# Eye Inspector — 这图不对劲 · 摸鱼质检员
+<p align="center">
+  <img src="assets/icon-512x512.png" alt="Eye Inspector logo" width="136" height="136" style="border-radius: 30px;">
+</p>
 
-一款零依赖、离线秒开的 **眼力找不同 × 必选诅咒肉鸽** 小红书小工具小游戏（原生 HTML5 / CSS3 / ES2017 JavaScript，当前版本 `v1.0.0`）。
+<h1 align="center">Eye Inspector — 这图不对劲 · 摸鱼质检员</h1>
+
+<p align="center">
+  一款零依赖、离线秒开的 <strong>眼力找不同 × 必选诅咒肉鸽</strong> 小红书小工具小游戏（原生 HTML5 / CSS3 / ES2017 JavaScript）。
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.0.0-ff2442?style=flat-square" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/HTML5-Canvas_2D-E34F26?style=flat-square&amp;logo=html5&amp;logoColor=white" alt="HTML5 Canvas 2D">
+  <img src="https://img.shields.io/badge/JavaScript-ES2017_Vanilla-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=black" alt="ES2017 Vanilla JS">
+  <img src="https://img.shields.io/badge/Web_Audio-Synth-2b9cd8?style=flat-square" alt="Web Audio Synth">
+  <img src="https://img.shields.io/badge/Sweep_Test-3000_Levels_Pass-339933?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="3000 Levels Passing">
+</p>
 
 ---
 
